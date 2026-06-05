@@ -34,7 +34,7 @@ Retornar respuesta
 
 1. Clonar el repositorio
 ```bash
-git clone <https://github.com/sebashub-dev/VSCODE-SUPPORT-API>
+git clone https://github.com/sebashub-dev/VSCODE-SUPPORT-API
 cd vscode-support-api
 ```
 

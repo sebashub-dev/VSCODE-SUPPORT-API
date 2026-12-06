@@ -1,9 +1,7 @@
-from fastapi import HTTPException, status
-
-class EmbeddingTimeoutException(HTTPException):
+class EmbeddingTimeoutException(Exception):
     def __init__(self):
-        super().__init__(detail="Timeout generando embedding")
+        super().__init__("Timeout generando embedding")
 
-class GenerateContentTimeoutException(HTTPException):
+class GenerateContentTimeoutException(Exception):
     def __init__(self):
-        super().__init__(detail="Timeout generando respuesta del modelo de lenguaje")
+        super().__init__("Timeout generando respuesta del modelo de lenguaje")

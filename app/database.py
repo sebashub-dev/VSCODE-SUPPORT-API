@@ -39,7 +39,7 @@ async def save_chunk(pool, filename, header, content, embedding):
 async def search_chunks(pool, embedding, limit=5):
     async with pool.acquire() as conn:
         return await conn.fetch("""
-            SELECT filename, header, content FROM chunks
+            SELECT header, content FROM chunks
             ORDER BY embedding <-> $1 LIMIT $2::int
             """, str(embedding), limit)
     

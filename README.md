@@ -1,59 +1,59 @@
 # VS Code Support API
 
-API REST que responde preguntas técnicas sobre VS Code usando RAG (Retrieval-Augmented Generation). El sistema indexa documentación oficial de VS Code y usa búsqueda semántica para encontrar contexto relevante antes de generar respuestas precisas con los modelos de Google.
+REST API that answers technical questions about Visual Studio Code using RAG (Retrieval-Augmented Generation). The system indexes official VS Code documentation and uses semantic search to retrieve relevant context before generating accurate answers with Google Gemini models.
 
-## Tecnologías
+## Tech Stack
 
 - **Python** + **FastAPI**
-- **PostgreSQL** + **pgvector** — base de datos vectorial para búsqueda semántica
-- **Google Gemini** — embeddings + generación de respuestas
-- **asyncpg** — driver async para PostgreSQL
-- **Docker** — contenedor de PostgreSQL
+- **PostgreSQL** + **pgvector** — vector database for semantic search
+- **Google Gemini** — embeddings + response generation
+- **asyncpg** — async PostgreSQL driver
+- **Docker** — PostgreSQL container
 
-## Arquitectura
+## Architecture
 
 ```
-Pregunta del usuario
+User question
         ↓
-Generar embedding (gemini-embedding-2)
+Generate embedding (gemini-embedding-2)
         ↓
-Buscar chunks similares en PostgreSQL (pgvector)
+Search similar chunks in PostgreSQL (pgvector)
         ↓
-Mandar contexto + pregunta a Gemini (gemini-3.1-flash-lite)
+Send context + question to Gemini (gemini-3.5-flash-lite)
         ↓
-Retornar respuesta
+Return response
 ```
 
-## Requisitos previos
+## Prerequisites
 
 - Python 3.12+
 - Docker Desktop
-- API key de Google AI Studio
+- Google AI Studio API key
 
-## Instalación
+## Installation
 
-1. Clonar el repositorio
+1. Clone the repository
 ```bash
 git clone https://github.com/sebashub-dev/VSCODE-SUPPORT-API
-cd vscode-support-api
+cd VSCODE-SUPPORT-API
 ```
 
-2. Crear y activar el entorno virtual
-```bash
+2. Create and activate the virtual environment (Windows PowerShell)
+```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-3. Instalar dependencias
+3. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-## Variables de entorno
+## Environment Variables
 
-Crear un archivo `.env` en la raíz del proyecto:
+Create a `.env` file in the project root:
 
-```
+```env
 DB_HOST=
 DB_PORT=
 DB_NAME=
@@ -62,62 +62,65 @@ DB_PASSWORD=
 GEMINI_API_KEY=
 ```
 
-## Cómo correrlo
+## Running the Project
 
-1. Levantar la base de datos
+1. Start the database
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
-2. Levantar el servidor
+2. Start the server
 ```bash
 uvicorn main:app --reload
 ```
 
-Al primer arranque el sistema indexa automáticamente la documentación de VS Code. Los arranques siguientes omiten este paso.
+On the first startup, the system automatically indexes the VS Code documentation. Subsequent startups skip this step.
 
 ## API
 
 **POST** `/documentation-help`
 
+Supports questions in **English** and **Spanish** (responds in the same language as the request).
+
 Request:
 ```json
 {
-  "message": "¿Cómo renombro una variable en VS Code?"
+  "message": "How do I rename a variable in VS Code?"
 }
 ```
 
 Response:
 ```json
 {
-  "response": "Para renombrar un símbolo presiona F2..."
+  "response": "To rename a symbol, press F2..."
 }
 ```
 
-## Estructura del proyecto
+## Project Structure
 
 ```
-vscode-support-api/
+VSCODE-SUPPORT-API/
 ├── main.py
 ├── docker-compose.yml
-├── Information/          ← Documentación markdown de VS Code
+├── requirements.txt
+├── Information/          ← VS Code markdown documentation
 └── app/
     ├── config.py
     ├── database.py
     ├── exceptions.py
     ├── controllers/
     │   └── chat_controller.py
-    │   └──models/
-    │       └── chat_model.py
+    ├── models/
+    │   └── chat_model.py
     └── services/
         ├── ai_service.py
         └── rag_service.py
 ```
 
-## Cómo funciona el RAG
+## How the RAG Works
 
-1. Al arrancar, los archivos markdown de `Information/` se cargan, limpian y dividen en chunks por headers
-2. Cada chunk se convierte a un vector de 768 dimensiones con Google Embeddings
-3. Los vectores se guardan en PostgreSQL con la extensión pgvector
-4. En cada consulta, la pregunta también se vectoriza y se recuperan los 5 chunks más similares
-5. Esos chunks se mandan como contexto a Gemini para generar una respuesta precisa
+1. On startup, the markdown files in `Information/` are loaded, cleaned, and split into chunks by headers.
+2. Each chunk is converted into a 768-dimensional vector using Google Embeddings.
+3. Vectors are stored in PostgreSQL with the `pgvector` extension.
+4. On each request, the user's question is vectorized and the top 5 most similar chunks are retrieved.
+5. Those chunks are passed as context to Gemini to generate an accurate, concise answer.

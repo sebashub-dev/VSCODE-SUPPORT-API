@@ -21,11 +21,11 @@ async def lifespan(app: FastAPI):
         await init_db(pool)
         app.state.pool = pool
         await index_documents(pool)
-        logger.info("App iniciada correctamente")
+        logger.info("Application started successfully")
         
     except Exception as e:
-        logger.critical(f"Error critico de arranque: {type(e).__name__}", exc_info=True)
-        raise RuntimeError(f"Error critico de arranque: {type(e).__name__}")
+        logger.critical(f"Critical startup error: {type(e).__name__}", exc_info=True)
+        raise RuntimeError(f"Critical startup error: {type(e).__name__}")
     yield
     await pool.close()
 

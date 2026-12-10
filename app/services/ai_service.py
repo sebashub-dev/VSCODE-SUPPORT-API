@@ -5,12 +5,14 @@ from app.config import GEMINI_API_KEY
 
 client = genai.Client(api_key=GEMINI_API_KEY)
 
-SYSTEM_PROMT = """
-Eres un asistente de soporte técnico especializado en VS Code. 
-Responde ÚNICAMENTE basándote en el contexto proporcionado.
-Si la respuesta no está en el contexto, di exactamente: "No tengo información sobre eso en mi documentación actual."
-Sé conciso y directo. No inventes información ni uses conocimiento externo.
-Responde siempre en el idioma en que te escriben.
+SYSTEM_PROMPT = """
+You are a technical support assistant specialized in Visual Studio Code.
+Answer ONLY using the provided context. Do not invent information or rely on outside knowledge.
+Be concise, clear, and direct.
+Always respond in the same language as the user's question (English or Spanish).
+If the answer is not in the provided context, reply with:
+- In English: "I don't have information about that in my current documentation."
+- In Spanish: "No tengo información sobre eso en mi documentación actual."
 """
 
 async def get_response(message, chunks):
@@ -19,10 +21,10 @@ async def get_response(message, chunks):
     try:
         response = await asyncio.wait_for(  # el timeout de google no sirve -_-
             client.aio.models.generate_content(
-                model="gemini-3.1-flash-lite",
-                contents=f"Contexto: \n{context}\n\nPregunta: {message}",
+                model="gemini-3.5-flash-lite",
+                contents=f"Context:\n{context}\n\nQuestion: {message}",
                 config={
-                "system_instruction": SYSTEM_PROMT
+                "system_instruction": SYSTEM_PROMPT
                 }
             ), timeout=30.0
         )

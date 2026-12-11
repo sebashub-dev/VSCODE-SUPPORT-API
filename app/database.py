@@ -36,12 +36,15 @@ async def save_chunk(pool, filename, header, content, embedding):
             filename, header, content, str(embedding) )
         
 
-async def search_chunks(pool, embedding, limit=5):
+async def search_chunks(pool, embedding, limit=5, max_distance=0.38):
     async with pool.acquire() as conn:
         return await conn.fetch("""
-            SELECT header, content FROM chunks
-            ORDER BY embedding <-> $1 LIMIT $2::int
-            """, str(embedding), limit)
+            SELECT header, content, (embedding <=> $1) AS distance
+            FROM chunks
+            WHERE (embedding <=> $1) <= $2
+            ORDER BY distance
+            LIMIT $3::int
+            """, str(embedding), max_distance, limit)
     
 async def chunks_exist(pool):
     async with pool.acquire() as conn:

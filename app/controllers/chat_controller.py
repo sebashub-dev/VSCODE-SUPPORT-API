@@ -22,7 +22,8 @@ async def chat(request: Request, body: ChatRequest):
         embedding = await rag_service.generate_embedding(body.message)
         logger.info("Embedding generated, querying database...")
         chunks = await search_chunks(pool, embedding)
-        logger.info("Chunks retrieved, querying language model...")
+        distances = [round(c["distance"], 4) for c in chunks]
+        logger.info(f"Retrieved {len(chunks)} chunks (distances={distances}), querying language model...")
         answer = await ai_service.get_response(body.message, chunks)
         return ChatResponse(response=answer)
     

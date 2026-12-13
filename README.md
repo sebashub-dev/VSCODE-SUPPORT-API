@@ -2,6 +2,10 @@
 
 REST API that answers technical questions about Visual Studio Code using RAG (Retrieval-Augmented Generation). The system indexes official VS Code documentation and uses semantic search to retrieve relevant context before generating accurate answers with Google Gemini models.
 
+## Demo
+
+![VS Code Support API Demo](assets/demo.gif)
+
 ## Tech Stack
 
 - **Python** + **FastAPI**
